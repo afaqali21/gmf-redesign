@@ -9,7 +9,6 @@ import { CookieSettingsButton } from "@/components/consent/CookieBanner";
 const company = [
   { label: "About", href: "/about/" },
   { label: "Case Studies", href: "/case-studies/" },
-  { label: "Blog", href: "/blog/" },
   { label: "Contact", href: "/contact/" },
   { label: "Get a Quote", href: "/booking/" },
 ];

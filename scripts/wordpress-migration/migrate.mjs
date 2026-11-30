@@ -14,7 +14,6 @@ const seoAll = JSON.parse(fs.readFileSync(S + "/seo.json", "utf8"));
 const images = new Set();
 
 fs.mkdirSync(OUT + "/pages", { recursive: true });
-fs.mkdirSync(OUT + "/posts", { recursive: true });
 
 const fileOf = (p) => (p === "/" ? "_home" : p.replace(/^\/|\/$/g, "").replace(/\//g, "__"));
 const load = (p) => cheerio.load(fs.readFileSync(`${S}/raw/${fileOf(p)}.html`, "utf8"));
@@ -142,7 +141,7 @@ for (const slug of PAGE_SLUGS) {
   fs.writeFileSync(`${OUT}/pages/${slug}.json`, JSON.stringify(page, null, 1));
 }
 
-// ---------- Rich HTML sanitiser (posts, legal pages) ----------
+// ---------- Rich HTML sanitiser (legal pages) ----------
 const ALLOWED = new Set(["p", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "li", "a", "strong", "b", "em", "i", "u", "br", "blockquote", "figure", "figcaption", "img", "table", "thead", "tbody", "tfoot", "tr", "th", "td", "hr", "code", "pre", "sup", "sub", "details", "summary", "div", "iframe", "cite", "mark", "dl", "dt", "dd"]);
 const slugify = (s) => s.toLowerCase().replace(/&amp;|&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -218,75 +217,8 @@ for (const slug of ["terms", "privacy-policy"]) {
   fs.writeFileSync(`${OUT}/pages/${slug}.json`, JSON.stringify({ path: `/${slug}/`, h1, seo: seoFor(slug), html }, null, 1));
 }
 
-// ---------- Posts ----------
-const posts = [];
-const postPaths = inv.filter((u) => u.type === "post" && u.path !== "/blog/");
-const missingPosts = [];
-for (const u of postPaths) {
-  if (!has(u.path)) { missingPosts.push(u.path); continue; }
-  const $ = load(u.path);
-  const slug = u.path.replace(/\//g, "");
-  const art = $("article.vlt-single-post");
-  const title = clean(art.find(".vlt-post-title").first().text());
-  const date = art.find(".vlt-post-meta time").attr("datetime");
-  const categories = art.find(".vlt-post-meta a[href*='/category/']").map((_, a) => ({ name: clean($(a).text()), slug: fixUrl($(a).attr("href")).split("/").filter(Boolean).pop() })).get();
-  const tags = art.find(".vlt-post-tags a").map((_, a) => ({ name: clean($(a).text()), slug: fixUrl($(a).attr("href")).split("/").filter(Boolean).pop() })).get();
-  const thumbEl = $(".vlt-single-post-thumbnail img").first();
-  const thumbnail = thumbEl.length ? { src: fixUrl(thumbEl.attr("data-src") || thumbEl.attr("src")), alt: thumbEl.attr("alt") || "" } : null;
-  const content = art.find(".vlt-single-post__content .vlt-content-markup").first();
-  const contentSchemas = content.find('script[type="application/ld+json"]').map((_, s) => $(s).html().trim()).get();
-  // Table of contents: rebuild from the plugin's list so labels stay identical.
-  const tocEl = content.find(".ub_table-of-contents").first();
-  const toc = [];
-  tocEl.find(".ub_table-of-contents-container > ul > li").each((_, li) => {
-    const a = $(li).children("a").first();
-    toc.push({ label: clean(a.text()), href: "#" + (a.attr("href") || "").split("#").pop(), children: $(li).find("ul li > a").map((_, c) => ({ label: clean($(c).text()), href: "#" + ($(c).attr("href") || "").split("#").pop() })).get() });
-  });
-  const tocTitle = clean(tocEl.find(".ub_table-of-contents-title").text()) || null;
-  tocEl.remove();
-  const html = sanitize($, content);
-  const comments = [];
-  $(".vlt-comments__list > li.comment").each((_, li) => {
-    const parse = (el) => ({
-      id: $(el).attr("id"),
-      author: clean($(el).find(".vlt-comment-header h5").first().text()),
-      date: $(el).find("time").first().attr("datetime"),
-      dateText: clean($(el).find("time").first().text()),
-      html: inlineHtml($, $(el).find(".vlt-comment-text").first()),
-    });
-    const c = parse($(li).children(".vlt-comment-item__inner").first());
-    c.replies = $(li).find("ul.children > li").map((_, r) => parse($(r).children(".vlt-comment-item__inner").first())).get();
-    comments.push(c);
-  });
-  const seo = seoFor(slug);
-  const words = clean(content.text()).split(" ").length;
-  const post = { slug, path: u.path, title, date, modified: seo?.modified ?? u.lastmod, categories, tags, thumbnail, excerpt: seo?.description ?? null, toc, tocTitle, html, contentSchemas, comments, readingMinutes: Math.max(1, Math.round(words / 220)), seo };
-  fs.writeFileSync(`${OUT}/posts/${slug}.json`, JSON.stringify(post, null, 1));
-  posts.push({ slug, path: u.path, title, date, modified: post.modified, categories, tags, thumbnail, excerpt: post.excerpt, readingMinutes: post.readingMinutes });
-}
-posts.sort((a, b) => (a.date < b.date ? 1 : -1));
-fs.writeFileSync(`${OUT}/posts-index.json`, JSON.stringify(posts, null, 1));
+// The blog (posts, category/tag/author archives) was removed from the site on 2026-11-30.
 
-// ---------- Archives ----------
-const archives = { category: {}, tag: {}, author: {} };
-for (const u of inv.filter((x) => ["category", "tag", "author"].includes(x.type))) {
-  const key = fileOf(u.path);
-  const slug = u.path.split("/").filter(Boolean).pop();
-  const seo = seoFor(key);
-  const name = seo ? seo.title.replace(/ Archives - Global Marketing Firm$/, "").replace(/, Author at Global Marketing Firm$/, "") : slug;
-  // Posts the archived listing showed, so archives that only list unmigrated posts can say so.
-  let listed = [];
-  if (has(u.path)) {
-    const $ = load(u.path);
-    listed = $(".vlt-post-title a, a.vlt-post-thumbnail__link").map((_, a) => fixUrl($(a).attr("href"))).get();
-    listed = [...new Set(listed)];
-  }
-  archives[u.type][slug] = { path: u.path, name, seo, archivedListing: listed, archived: has(u.path) };
-}
-fs.writeFileSync(`${OUT}/archives.json`, JSON.stringify(archives, null, 1));
-fs.writeFileSync(`${OUT}/blog-seo.json`, JSON.stringify({ blog: seoFor("blog"), blogPage2: seoFor("blog__page__2") }, null, 1));
-
-// Post thumbnails shown on the archived listing (for cards); featured images of posts.
+// Images referenced by the migrated pages.
 fs.writeFileSync(S + "/images.json", JSON.stringify([...images].sort(), null, 1));
-fs.writeFileSync(S + "/missing-posts.json", JSON.stringify(missingPosts, null, 1));
-console.log("pages", PAGE_SLUGS.length + 2, "posts", posts.length, "missing posts", missingPosts.length, "images", images.size);
+console.log("pages", PAGE_SLUGS.length + 2, "images", images.size);

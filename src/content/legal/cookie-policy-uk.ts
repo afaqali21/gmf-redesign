@@ -23,7 +23,7 @@ const html = `
 <p>We keep the use of cookies on this website to a minimum:</p>
 <ul>
 <li>We do <strong>not</strong> use analytics, advertising, social media or other tracking cookies.</li>
-<li>The only cookie we set ourselves remembers your cookie choice. Browsing the website or sending us an enquiry through the quote, contact or comment forms does not set any other cookies.</li>
+<li>The only cookie we set ourselves remembers your cookie choice. Browsing the website or sending us an enquiry through the quote or contact forms does not set any other cookies.</li>
 <li>Optional third-party cookies (Google Maps) are only allowed if you choose “Accept all” in our cookie banner.</li>
 <li>Our fonts and images are served from our own website, so loading a page does not send your details to font or image providers.</li>
 <li>We do not use local storage, tracking pixels or fingerprinting to identify you.</li>

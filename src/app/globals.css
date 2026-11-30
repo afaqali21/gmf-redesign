@@ -169,7 +169,7 @@
   transform-style: preserve-3d;
 }
 
-/* ---------- Long-form content (blog articles, policies) ----------
+/* ---------- Long-form content (policies) ----------
    Migrated WordPress HTML is rendered inside .prose-gmf. Tuned for a ~68ch measure. */
 @utility prose-gmf {
   font-size: 1.0625rem;

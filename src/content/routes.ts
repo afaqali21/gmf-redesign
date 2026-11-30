@@ -1,4 +1,4 @@
-// Static (non-blog) routes of the site, all carried over from the WordPress sitemap.
+// Routes of the site, all carried over from the WordPress sitemap (the blog was removed on 2026-11-30).
 export const staticPaths = [
   "/",
   "/about/",
@@ -23,5 +23,4 @@ export const staticPaths = [
   "/terms/",
   "/privacy-policy/",
   "/cookie-policy-uk/",
-  "/blog/",
 ] as const;

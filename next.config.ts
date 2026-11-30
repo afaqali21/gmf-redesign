@@ -1,5 +1,13 @@
 import type { NextConfig } from "next";
 
+/*
+ * The blog is a separate WordPress install on the cPanel server, reached through this hidden origin.
+ * Every request to www.globalmarketingfirm.co.uk/blogs/... is proxied there, so visitors and search
+ * engines only ever see /blogs/ on the main domain. WordPress must have Site Address (home) set to
+ * https://www.globalmarketingfirm.co.uk/blogs (see README, "Blog (WordPress at /blogs/)").
+ */
+const BLOG_ORIGIN = process.env.BLOG_ORIGIN ?? "https://wp.globalmarketingfirm.co.uk";
+
 const nextConfig: NextConfig = {
   // Every WordPress URL ends in "/" (e.g. /web-design/). Keep them identical.
   trailingSlash: true,
@@ -15,6 +23,15 @@ const nextConfig: NextConfig = {
       // Yoast sitemap URLs that search engines already know -> the single Next.js sitemap.
       { source: "/sitemap_index.xml", destination: "/sitemap.xml", permanent: true },
       { source: "/:type(page|post|category|post_tag|author|form-maker)-sitemap.xml", destination: "/sitemap.xml", permanent: true },
+    ];
+  },
+  async rewrites() {
+    return [
+      // trailingSlash: true adds "/" to page URLs before these run, but not to files
+      // (wp-login.php, style.css, images), so both forms are proxied.
+      { source: "/blogs/", destination: `${BLOG_ORIGIN}/blogs/` },
+      { source: "/blogs/:path*/", destination: `${BLOG_ORIGIN}/blogs/:path*/` },
+      { source: "/blogs/:path*", destination: `${BLOG_ORIGIN}/blogs/:path*` },
     ];
   },
   cacheComponents: true,

@@ -5,8 +5,8 @@ import { site } from "@/content/site";
 import { quoteServices } from "@/content/forms";
 
 /*
- * Handles the three forms carried over from WordPress: the quote request (/booking/, Form Maker),
- * the contact form (/contact/, Contact Form 7) and blog comments (sent for moderation).
+ * Handles the two forms carried over from WordPress: the quote request (/booking/, Form Maker)
+ * and the contact form (/contact/, Contact Form 7).
  *
  * Every enquiry is emailed to info@globalmarketingfirm.co.uk (override with ENQUIRY_TO, comma-separated).
  * Delivery, in order of preference (configure in the hosting environment, see .env.example):
@@ -24,7 +24,7 @@ export type FormState = {
   values?: Record<string, string | string[]>;
 };
 
-type Kind = "quote" | "contact" | "comment";
+type Kind = "quote" | "contact";
 
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim().slice(0, 5000);
@@ -146,25 +146,3 @@ export async function submitContact(_prev: FormState, fd: FormData): Promise<For
   }
 }
 
-export async function submitComment(_prev: FormState, fd: FormData): Promise<FormState> {
-  const values = { name: str(fd, "name"), email: str(fd, "email"), comment: str(fd, "comment"), post: str(fd, "post") };
-  const errors: Record<string, string> = {};
-  if (!values.name) errors.name = "Please enter your name.";
-  if (!isEmail(values.email)) errors.email = "Please enter a valid email address.";
-  if (!values.comment) errors.comment = "Please write a comment.";
-  if (fd.get("consent") !== "1") errors.consent = "Please accept the storage and handling of your data.";
-  if (Object.keys(errors).length) return { status: "error", errors, values, message: "Please check the highlighted fields." };
-  if (looksLikeSpam(fd)) return { status: "success", message: "Thank you! Your comment is awaiting moderation." };
-  try {
-    await deliver("comment", `New blog comment on ${values.post}`, {
-      Post: `${site.url}${values.post}`,
-      Name: values.name,
-      Email: values.email,
-      Comment: values.comment,
-    });
-    return { status: "success", message: "Thank you! Your comment is awaiting moderation." };
-  } catch (e) {
-    console.error(e);
-    return failure(values);
-  }
-}

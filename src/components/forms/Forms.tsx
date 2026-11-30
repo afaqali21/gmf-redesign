@@ -2,7 +2,7 @@
 
 import { AnimatePresence, m } from "motion/react";
 import { useActionState, useEffect, useId, useRef, type ReactNode } from "react";
-import { submitComment, submitContact, submitQuote, type FormState } from "@/app/actions/enquiry";
+import { submitContact, submitQuote, type FormState } from "@/app/actions/enquiry";
 import { quoteServices } from "@/content/forms";
 import { CheckIcon, SendIcon } from "@/components/ui/Icons";
 
@@ -190,28 +190,3 @@ export function ContactForm() {
   );
 }
 
-/** Blog "Leave a Comment." form. Comments are emailed for moderation (WordPress also held them). */
-export function CommentForm({ postPath }: { postPath: string }) {
-  const [state, action, pending] = useActionState(submitComment, initial);
-  const done = state.status === "success";
-  return (
-    <form action={action} noValidate className="relative space-y-4" key={done ? "done" : "form"}>
-      <SpamGuard />
-      <input type="hidden" name="post" value={postPath} />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field name="name" label="Your Name" required autoComplete="name" error={state.errors?.name} defaultValue={v(state, "name")} />
-        <Field name="email" label="Your Email" type="email" required autoComplete="email" error={state.errors?.email} defaultValue={v(state, "email")} />
-      </div>
-      <Field name="comment" label="Your Comment" textarea required error={state.errors?.comment} defaultValue={v(state, "comment")} />
-      <label className="flex items-start gap-3 text-sm leading-relaxed text-ink-600">
-        <input type="checkbox" name="consent" value="1" className="mt-1 size-4 shrink-0 accent-brand-600" aria-invalid={state.errors?.consent ? true : undefined} />
-        <span>
-          By using this form you agree with the storage and handling of your data by this website. <span className="text-brand-600">*</span>
-          {state.errors?.consent && <span className="mt-1 block text-xs font-medium text-brand-700">{state.errors.consent}</span>}
-        </span>
-      </label>
-      <Status state={state} />
-      <Submit pending={pending}>Post a Comment</Submit>
-    </form>
-  );
-}

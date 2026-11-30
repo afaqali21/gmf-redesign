@@ -14,7 +14,6 @@ import { Process } from "@/components/sections/Process";
 import { Competitive } from "@/components/sections/Competitive";
 import { Specialities } from "@/components/sections/Specialities";
 import { Testimonials } from "@/components/sections/Testimonials";
-import { LatestPosts } from "@/components/sections/LatestPosts";
 import { FinalCta } from "@/components/sections/FinalCta";
 
 export const metadata: Metadata = buildMetadata({
@@ -106,7 +105,6 @@ export default function HomePage() {
       <Competitive />
       <Specialities />
       <Testimonials />
-      <LatestPosts />
       <FinalCta />
     </>
   );

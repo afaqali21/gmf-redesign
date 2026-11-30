@@ -381,32 +381,6 @@ export const testimonials = {
   ],
 };
 
-// Latest posts (from the WordPress REST API on 2026-11-25). Replaced by the
-// migrated MDX posts once the blog is rebuilt.
-export const latestPosts = {
-  title: "Latest from the blog",
-  cta: { label: "View all articles", href: "/blog/" },
-  items: [
-    {
-      title: "Why Every Small Business Needs a Professional Website in 2026",
-      href: "/why-every-small-business-needs-a-professional-website-in-2026/",
-      date: "2026-11-23",
-      excerpt: "A prospective customer may hear about your café from a neighbour, spot your taxi firm on the road or find your salon through a social post. Before they call, book or visit, many will check you online.",
-    },
-    {
-      title: "Social Media Marketing Strategies to Grow Your Business",
-      href: "/social-media-marketing-strategies-to-grow-your-business/",
-      date: "2026-11-19",
-      excerpt: "Social media is not simply a broadcast channel. For many customers, it is the first place they meet a business, assess its credibility and decide whether to take the next step.",
-    },
-    {
-      title: "How to Optimise Your Website for ChatGPT and Google AI Search",
-      href: "/how-to-optimise-your-website-for-chatgpt-and-google-ai-search/",
-      date: "2026-11-17",
-      excerpt: "Customers increasingly ask ChatGPT, Gemini or Google a question before they visit a website. For a small business, that creates a new challenge: your services may be exactly what someone needs, but your business may not appear in the AI-generated answer.",
-    },
-  ],
-};
 
 export const finalCta = {
   title: "Book your free consultation today.",

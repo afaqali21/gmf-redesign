@@ -2,8 +2,6 @@
 // migration script from archived pages). Copy is used as-is; only the presentation changes.
 import fs from "node:fs";
 import path from "node:path";
-import postsIndex from "@/content/generated/posts-index.json";
-import archivesJson from "@/content/generated/archives.json";
 import servicePhotos from "@/content/service-photos.json";
 
 export type SchemaNode = Record<string, unknown>;
@@ -31,31 +29,6 @@ export type Block =
 export type BlockPage = { path: string; seo: PageSeo; blocks: Block[] };
 export type HtmlPage = { path: string; h1: string; seo: PageSeo; html: string };
 
-export type PostSummary = {
-  slug: string;
-  path: string;
-  title: string;
-  date: string;
-  modified: string;
-  categories: { name: string; slug: string }[];
-  tags: { name: string; slug: string }[];
-  thumbnail: { src: string; alt: string } | null;
-  excerpt: string | null;
-  readingMinutes: number;
-};
-
-export type Comment = { id: string; author: string; date: string; dateText: string; html: string; replies?: Comment[] };
-
-export type Post = PostSummary & {
-  toc: { label: string; href: string; children: { label: string; href: string }[] }[];
-  tocTitle: string | null;
-  html: string;
-  contentSchemas: string[];
-  comments: Comment[];
-  seo: PageSeo;
-};
-
-export type Archive = { path: string; name: string; seo: PageSeo | null; archivedListing: string[]; archived: boolean };
 
 const GEN = path.join(process.cwd(), "src/content/generated");
 const read = <T,>(file: string): T => JSON.parse(fs.readFileSync(path.join(GEN, file), "utf8")) as T;
@@ -84,17 +57,6 @@ function withServicePhotos(slug: string, page: BlockPage): BlockPage {
 export const getBlockPage = (slug: string) => withServicePhotos(slug, read<BlockPage>(`pages/${slug}.json`));
 export const getHtmlPage = (slug: string) => read<HtmlPage>(`pages/${slug}.json`);
 
-/** Newest first. */
-export const allPosts = postsIndex as PostSummary[];
-export const postSlugs = allPosts.map((p) => p.slug);
-export const getPost = (slug: string): Post | null => (postSlugs.includes(slug) ? read<Post>(`posts/${slug}.json`) : null);
-
-export const archives = archivesJson as unknown as Record<"category" | "tag" | "author", Record<string, Archive>>;
-
-export const postsInCategory = (slug: string) => allPosts.filter((p) => p.categories.some((c) => c.slug === slug));
-export const postsWithTag = (slug: string) => allPosts.filter((p) => p.tags.some((t) => t.slug === slug));
-
-export const categories = Object.entries(archives.category).map(([slug, a]) => ({ slug, name: a.name, count: postsInCategory(slug).length }));
 
 /** True when a /public file exists. Migrated pages reference WordPress upload paths; some files
  *  were not recoverable yet, so callers hide or replace those instead of showing a broken image. */
@@ -106,14 +68,6 @@ export const publicFileExists = (src: string) => {
     return false;
   }
 };
-
-/** Removes <img> tags (and their now-empty <figure>) whose local file is missing. */
-export function withoutMissingImages(html: string) {
-  return html
-    .replace(/<img\b[^>]*\bsrc="(\/[^"]+)"[^>]*>/g, (tag, src: string) => (publicFileExists(src) ? tag : ""))
-    .replace(/<figure>\s*(<figcaption>[\s\S]*?<\/figcaption>)?\s*<\/figure>/g, "")
-    .replace(/<p>\s*<\/p>/g, "");
-}
 
 // ---------- Section grouping for block pages ----------
 

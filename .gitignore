@@ -43,3 +43,6 @@ next-env.d.ts
 
 # WordPress migration cache (raw archived HTML)
 scripts/wordpress-migration/.cache/
+
+# WordPress database exports
+*.sql

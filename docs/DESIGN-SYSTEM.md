@@ -75,7 +75,6 @@ Sections alternate dark → light → surface, which gives the page a steady rhy
 
   Headings keep the level WordPress used (`H`).
 - **Section numbering:** small `01 ——` markers give long pages a sense of progress without adding copy.
-- **Blog:** `PostCard` (16:9 cover, category chips, date, reading time), `FeaturedPost` (lead story), `CategoryNav` chips, `Pagination`, `Toc` (scroll-spy, sticky on desktop, collapsible on mobile) and `ReadingProgress`.
 - **Long-form typography:** the `prose-gmf` utility in `globals.css` covers a ~70ch measure, 1.8 leading, brand bullets, tables, blockquotes and FAQ `<details>`. `prose-doc` adds section rules for policies.
 - **Forms:** floating-label inputs, chip-style checkboxes, inline errors linked with `aria-describedby`, and a live status region that takes focus after each submit.
 
