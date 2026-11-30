@@ -62,6 +62,7 @@ export const mainNav: NavItem[] = [
   { label: "Case Studies", href: "/case-studies/" },
   { label: "Contact", href: "/contact/" },
   { label: "About", href: "/about/" },
+   { label: "blog", href: "https://blog.globalmarketingfirm.co.uk/" },
 ];
 
 export const footerNav: { heading: string; links: NavLink[] }[] = [
