@@ -1,0 +1,16 @@
+
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/blog",
+      "destination": "https://blog.globalmarketingfirm.co.uk/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/:path*",
+      "destination": "https://blog.globalmarketingfirm.co.uk/:path*",
+      "permanent": true
+    }
+  ]
+}
