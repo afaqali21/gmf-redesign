@@ -17,6 +17,12 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // Redirect old blog URLs to the new WordPress blog subdomain.
+{
+  source: "/blog/:path*/",
+  destination: "https://blog.globalmarketingfirm.co.uk/:path*/",
+  permanent: false,
+},
       // Leftover WordPress pages that duplicated other content (see README, "Open items").
       { source: "/page-home/", destination: "/", permanent: true },
       { source: "/form-maker/preview/", destination: "/booking/", permanent: true },
