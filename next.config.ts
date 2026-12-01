@@ -21,7 +21,7 @@ const nextConfig: NextConfig = {
 {
   source: "/blog/:path*/",
   destination: "https://blog.globalmarketingfirm.co.uk/:path*/",
-  permanent: false,
+  permanent: true,
 },
       // Leftover WordPress pages that duplicated other content (see README, "Open items").
       { source: "/page-home/", destination: "/", permanent: true },
