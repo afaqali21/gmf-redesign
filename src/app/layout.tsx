@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
+import Script from "next/script";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { site } from "@/content/site";
@@ -41,6 +42,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Footer />
           <CookieBanner />
         </MotionProvider>
+        {/* LeadConnector chat. next/script loads it after hydration: a plain <script> tag adds the widget
+            to the page too early, and React then removes it. */}
+        <Script
+          id="leadconnector-chat"
+          src="https://widgets.leadconnectorhq.com/loader.js"
+          data-resources-url="https://widgets.leadconnectorhq.com/chat-widget/loader.js"
+          data-widget-id="6afc21e5a68c8c5d03388cd8"
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );
